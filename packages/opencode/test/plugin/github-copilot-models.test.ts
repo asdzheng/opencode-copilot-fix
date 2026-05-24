@@ -373,7 +373,7 @@ test("oauth loader refreshes the copilot token and uses the refreshed base heade
   expect(requests[1]?.headers.get("authorization")).toBe(
     "Bearer tid=123;exp=9999999999;proxy-ep=proxy.individual.githubcopilot.com;foo=bar",
   )
-  expect(requests[1]?.headers.get("openai-intent")).toBe("conversation-edits")
+  expect(requests[1]?.headers.get("openai-intent")).toBe("conversation-agent")
   expect(requests[1]?.headers.get("x-initiator")).toBe("user")
 
   expect(setAuth).toHaveBeenCalledTimes(1)

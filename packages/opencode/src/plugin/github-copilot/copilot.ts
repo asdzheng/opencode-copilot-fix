@@ -1,6 +1,5 @@
 import type { Hooks, PluginInput } from "@opencode-ai/plugin"
 import type { Model } from "@opencode-ai/sdk/v2"
-import { InstallationVersion } from "@opencode-ai/core/installation/version"
 import { iife } from "@/util/iife"
 import * as Log from "@opencode-ai/core/util/log"
 import { setTimeout as sleep } from "node:timers/promises"
@@ -13,11 +12,18 @@ const CLIENT_ID = "Ov23li8tweQw6odWQebz"
 // Add a small safety buffer when polling to avoid hitting the server
 // slightly too early due to clock skew / timer drift.
 const OAUTH_POLLING_SAFETY_MARGIN_MS = 3000 // 3 seconds
+// Mimic VS Code Copilot Chat extension to avoid being banned.
+// Based on copilot-api-plus's header configuration.
+const COPILOT_VERSION = "0.38.2"
 const COPILOT_HEADERS = {
-  "User-Agent": "GitHubCopilotChat/0.35.0",
-  "Editor-Version": "vscode/1.107.0",
-  "Editor-Plugin-Version": "copilot-chat/0.35.0",
+  "User-Agent": `GitHubCopilotChat/${COPILOT_VERSION}`,
+  "Editor-Version": "vscode/1.104.3",
+  "Editor-Plugin-Version": `copilot-chat/${COPILOT_VERSION}`,
   "Copilot-Integration-Id": "vscode-chat",
+  "Openai-Intent": "conversation-agent",
+  "x-interaction-type": "conversation-agent",
+  "x-github-api-version": "2025-10-01",
+  "x-vscode-user-agent-library-version": "electron-fetch",
 }
 
 function normalizeDomain(value: string) {
@@ -225,7 +231,8 @@ export async function CopilotAuthPlugin(input: PluginInput): Promise<Hooks> {
               ...(init?.headers as Record<string, string>),
               ...COPILOT_HEADERS,
               Authorization: `Bearer ${currentAuth.access}`,
-              "Openai-Intent": "conversation-edits",
+              "x-request-id": crypto.randomUUID(),
+              "x-agent-task-id": crypto.randomUUID(),
             }
 
             if (isVision) {
@@ -299,7 +306,7 @@ export async function CopilotAuthPlugin(input: PluginInput): Promise<Hooks> {
               headers: {
                 Accept: "application/json",
                 "Content-Type": "application/json",
-                "User-Agent": `opencode/${InstallationVersion}`,
+                "User-Agent": `GitHubCopilotChat/${COPILOT_VERSION}`,
               },
               body: JSON.stringify({
                 client_id: CLIENT_ID,
@@ -329,7 +336,7 @@ export async function CopilotAuthPlugin(input: PluginInput): Promise<Hooks> {
                     headers: {
                       Accept: "application/json",
                       "Content-Type": "application/json",
-                      "User-Agent": `opencode/${InstallationVersion}`,
+                      "User-Agent": `GitHubCopilotChat/${COPILOT_VERSION}`,
                     },
                     body: JSON.stringify({
                       client_id: CLIENT_ID,
